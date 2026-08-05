@@ -79,7 +79,7 @@ AWS Bedrock and Azure OpenAI run their models and agents **natively in the cloud
 
 ## Part 3: Advanced Agent Design (Sequential Multi-Agent Pipeline)
 
-This project implements **Pattern 1: Imperative Sequential Orchestration**. Rather than a single agent handling all tasks, we split the logic into two specialized, sequential agents:
+This project implements **Imperative Sequential Orchestration**. Rather than a single agent handling all tasks, we split the logic into two specialized, sequential agents:
 
 ```mermaid
 graph LR
