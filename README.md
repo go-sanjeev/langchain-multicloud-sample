@@ -103,8 +103,8 @@ This separation of concerns prevents the summarizer from generating hallucinatio
 To build robust, production-grade agent deployments, you must follow these production design patterns implemented in the project:
 
 ### 1. Serialization (Pickling) Safety
-When deploying custom agents to Google Cloud Reasoning Engines, GCP serializes your class instance using `cloudpickle`. 
-*   **The Gotcha:** If you import large libraries (like `vertexai` or `langchain`) at the top of your python file, python will fail to serialize the class namespace or generate a massive, bloated binary.
+When deploying custom agents to Google Cloud Reasoning Engines, GCP serializes your class instance. 
+*   **The Problem:** If you import large libraries (like `vertexai` or `langchain`) at the top of your python file, python will generate a massive, bloated binary.
 *   **The Solution:** Place all heavy imports *inside* the `set_up()` method (see [gcp_agent.py](./Agent/google-cloud/gcp_agent.py)). The class serializes easily, and the libraries are loaded only when the container starts up in the cloud.
 
 ### 2. Lazy Importing
@@ -115,44 +115,3 @@ In the backend gateway [backend/main.py](./backend/main.py), libraries like `bot
 A production agent must log its decisions (such as tool invocations and pipeline steps).
 *   **GCP:** Integrates with the `google-cloud-logging` client library inside `set_up()`. This maps all standard Python logs to Google Cloud Stackdriver Logging.
 *   **AWS / Azure:** Uses standard Python stream logging. Container platforms (ECS, App Runner, Azure Container Apps) capture stdout streams and route them to **CloudWatch Logs** and **Azure Log Analytics** natively.
-
----
-
-## Part 5: Local Sandbox Quickstart & Verification
-
-Follow these steps to run the local gateway and simulate agent endpoints.
-
-### Step 1: Initialize the Gateway Backend
-1.  Navigate to the backend directory:
-    ```bash
-    cd backend
-    ```
-2.  Create and activate a Python virtual environment:
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate
-    ```
-3.  Install the gateway's lightweight dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
-4.  Create your local `.env` configuration file:
-    ```bash
-    cp ../.env.example .env
-    ```
-    *Open the `.env` file and set the credentials for your target cloud platform.*
-5.  Start the gateway server:
-    ```bash
-    python3 main.py
-    ```
-    *The gateway is running locally at `http://127.0.0.1:8000`.*
-
-### Step 2: Open the Frontend Interface
-You can run the frontend client by serving the `frontend` folder or opening the `frontend/index.html` file in your browser:
-*   Double-click `frontend/index.html` to open it as a local file, OR
-*   Start a simple local server in the `frontend` folder:
-    ```bash
-    cd ../frontend
-    python3 -m http.server 3000
-    ```
-    Then navigate to `http://localhost:3000` in your web browser.
